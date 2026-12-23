@@ -43,6 +43,7 @@ func _build_controls() -> void:
     _add_action_button("FIRE", "fire", Vector2(-95, -205), false)
     _add_action_button("RELOAD", "reload", Vector2(-205, -285), false)
     _add_action_button("SWAP", "next_weapon", Vector2(-105, -375), false)
+    _add_action_button("INV", "inventory_toggle", Vector2(-205, -375), false)
 
 func _add_action_button(caption: String, action_name: String, offset: Vector2, hold: bool) -> void:
     var button := Button.new()
