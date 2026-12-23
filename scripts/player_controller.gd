@@ -3,6 +3,8 @@ class_name PlayerController
 
 signal health_changed(current: int, maximum: int)
 signal died
+signal ammo_changed(current: int, reserve: int)
+signal weapon_changed(weapon_name: String)
 
 @export var walk_speed: float = 5.0
 @export var sprint_speed: float = 8.5
@@ -15,13 +17,20 @@ signal died
 var health: int
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var attack_timer: float = 0.0
+var fire_timer: float = 0.0
 var camera_pivot: Node3D
 var camera: Camera3D
 var body_mesh: MeshInstance3D
+var inventory: WeaponInventory
 
 func _ready() -> void:
     health = max_health
     _build_character()
+    inventory = WeaponInventory.new()
+    inventory.name = "WeaponInventory"
+    add_child(inventory)
+    inventory.ammo_changed.connect(_on_ammo_changed)
+    inventory.weapon_changed.connect(_on_weapon_changed)
     health_changed.emit(health, max_health)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -34,9 +43,18 @@ func _unhandled_input(event: InputEvent) -> void:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     if event.is_action_pressed("attack"):
         perform_attack()
+    if event.is_action_pressed("fire"):
+        fire_weapon()
+    if event.is_action_pressed("reload"):
+        reload_weapon()
+    if event.is_action_pressed("next_weapon"):
+        inventory.switch_weapon(1)
+    if event.is_action_pressed("previous_weapon"):
+        inventory.switch_weapon(-1)
 
 func _physics_process(delta: float) -> void:
     attack_timer = maxf(0.0, attack_timer - delta)
+    fire_timer = maxf(0.0, fire_timer - delta)
     if not is_on_floor():
         velocity.y -= gravity * delta
     if Input.is_action_just_pressed("jump") and is_on_floor():
@@ -95,6 +113,45 @@ func perform_attack() -> void:
         var target = hit.collider
         if target.has_method("take_damage"):
             target.take_damage(weapon_damage)
+
+func fire_weapon() -> void:
+    if fire_timer > 0.0 or not is_instance_valid(inventory):
+        return
+    if not inventory.can_fire():
+        if inventory.current_ammo() <= 0:
+            reload_weapon()
+        return
+    var weapon: Dictionary = inventory.current_weapon()
+    fire_timer = float(weapon["fire_delay"])
+    if not inventory.consume_round():
+        return
+
+    var origin := camera.global_position
+    var direction := -camera.global_transform.basis.z
+    var pellet_count := 6 if str(weapon["id"]) == "shotgun" else 1
+    for pellet in range(pellet_count):
+        var spread := Vector3.ZERO
+        if pellet_count > 1:
+            spread = Vector3(randf_range(-0.075, 0.075), randf_range(-0.075, 0.075), 0.0)
+        var end := origin + (direction + spread).normalized() * float(weapon["range"])
+        var query := PhysicsRayQueryParameters3D.create(origin, end)
+        query.exclude = [get_rid()]
+        var hit := get_world_3d().direct_space_state.intersect_ray(query)
+        if not hit.is_empty():
+            var target = hit.collider
+            if target.has_method("take_damage"):
+                var damage := int(weapon["damage"])
+                target.take_damage(damage)
+
+func reload_weapon() -> void:
+    if is_instance_valid(inventory):
+        inventory.reload_weapon()
+
+func _on_ammo_changed(current: int, reserve: int) -> void:
+    ammo_changed.emit(current, reserve)
+
+func _on_weapon_changed(weapon_name: String) -> void:
+    weapon_changed.emit(weapon_name)
 
 func take_damage(amount: int) -> void:
     health = maxi(0, health - maxi(0, amount))
