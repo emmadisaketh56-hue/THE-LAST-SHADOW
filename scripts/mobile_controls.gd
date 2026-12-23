@@ -40,7 +40,9 @@ func _build_controls() -> void:
 
     _add_action_button("JUMP", "jump", Vector2(-205, -190), false)
     _add_action_button("SPRINT", "sprint", Vector2(-105, -95), true)
-    _add_action_button("ATTACK", "attack", Vector2(-95, -205), false)
+    _add_action_button("FIRE", "fire", Vector2(-95, -205), false)
+    _add_action_button("RELOAD", "reload", Vector2(-205, -285), false)
+    _add_action_button("SWAP", "next_weapon", Vector2(-105, -375), false)
 
 func _add_action_button(caption: String, action_name: String, offset: Vector2, hold: bool) -> void:
     var button := Button.new()
@@ -61,14 +63,20 @@ func _add_action_button(caption: String, action_name: String, offset: Vector2, h
     add_child(button)
 
 func _press_action(action_name: String) -> void:
-    if action_name == "attack":
+    if action_name == "fire":
         if is_instance_valid(player):
-            player.perform_attack()
+            player.fire_weapon()
+    elif action_name == "reload":
+        if is_instance_valid(player):
+            player.reload_weapon()
+    elif action_name == "next_weapon":
+        if is_instance_valid(player) and is_instance_valid(player.inventory):
+            player.inventory.switch_weapon(1)
     else:
         Input.action_press(action_name)
 
 func _release_action(action_name: String) -> void:
-    if action_name != "attack":
+    if action_name not in ["fire", "reload", "next_weapon"]:
         Input.action_release(action_name)
 
 func _on_joystick_input(event: InputEvent) -> void:
