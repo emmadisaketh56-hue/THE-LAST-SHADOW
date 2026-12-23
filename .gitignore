@@ -1,0 +1,16 @@
+# Godot generated files
+.godot/
+.import/
+.export/
+export.cfg
+
+# Build outputs
+/builds/
+/*.apk
+/*.aab
+/*.exe
+/*.pck
+
+# Local signing credentials - never commit these
+*.keystore
+*.jks
