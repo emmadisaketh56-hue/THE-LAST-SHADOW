@@ -5,6 +5,7 @@ signal health_changed(current: int, maximum: int)
 signal died
 signal ammo_changed(current: int, reserve: int)
 signal weapon_changed(weapon_name: String)
+signal inventory_toggle_requested
 
 @export var walk_speed: float = 5.0
 @export var sprint_speed: float = 8.5
@@ -22,6 +23,7 @@ var camera_pivot: Node3D
 var camera: Camera3D
 var body_mesh: MeshInstance3D
 var inventory: WeaponInventory
+var weapon_visual: WeaponVisual
 
 func _ready() -> void:
     health = max_health
@@ -32,6 +34,7 @@ func _ready() -> void:
     inventory.ammo_changed.connect(_on_ammo_changed)
     inventory.weapon_changed.connect(_on_weapon_changed)
     health_changed.emit(health, max_health)
+    _on_weapon_changed(inventory.current_name())
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -51,6 +54,8 @@ func _unhandled_input(event: InputEvent) -> void:
         inventory.switch_weapon(1)
     if event.is_action_pressed("previous_weapon"):
         inventory.switch_weapon(-1)
+    if event.is_action_pressed("inventory_toggle"):
+        inventory_toggle_requested.emit()
 
 func _physics_process(delta: float) -> void:
     attack_timer = maxf(0.0, attack_timer - delta)
@@ -99,6 +104,9 @@ func _build_character() -> void:
     camera.rotation.x = deg_to_rad(-12.0)
     camera.current = true
     camera_pivot.add_child(camera)
+    weapon_visual = WeaponVisual.new()
+    weapon_visual.name = "WeaponVisual"
+    camera.add_child(weapon_visual)
 
 func perform_attack() -> void:
     if attack_timer > 0.0:
@@ -125,6 +133,8 @@ func fire_weapon() -> void:
     fire_timer = float(weapon["fire_delay"])
     if not inventory.consume_round():
         return
+    if is_instance_valid(weapon_visual):
+        weapon_visual.play_fire_animation()
 
     var origin := camera.global_position
     var direction := -camera.global_transform.basis.z
@@ -146,12 +156,16 @@ func fire_weapon() -> void:
 func reload_weapon() -> void:
     if is_instance_valid(inventory):
         inventory.reload_weapon()
+        if is_instance_valid(weapon_visual):
+            weapon_visual.play_reload_animation()
 
 func _on_ammo_changed(current: int, reserve: int) -> void:
     ammo_changed.emit(current, reserve)
 
 func _on_weapon_changed(weapon_name: String) -> void:
     weapon_changed.emit(weapon_name)
+    if is_instance_valid(weapon_visual) and is_instance_valid(inventory):
+        weapon_visual.set_weapon(str(inventory.current_weapon()["id"]))
 
 func take_damage(amount: int) -> void:
     health = maxi(0, health - maxi(0, amount))
