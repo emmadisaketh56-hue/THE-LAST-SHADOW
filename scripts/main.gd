@@ -7,6 +7,7 @@ var status_label: Label
 var ammo_label: Label
 var weapon_label: Label
 var mobile_controls: MobileControls
+var inventory_menu: InventoryMenu
 
 func _ready() -> void:
     _create_environment()
@@ -14,6 +15,7 @@ func _ready() -> void:
     _create_player()
     _create_enemy()
     _create_hud()
+    _create_inventory_menu()
     _create_mobile_controls()
 
 func _process(_delta: float) -> void:
@@ -122,3 +124,10 @@ func _create_mobile_controls() -> void:
     mobile_controls.name = "MobileControls"
     mobile_controls.player = player
     add_child(mobile_controls)
+
+func _create_inventory_menu() -> void:
+    inventory_menu = InventoryMenu.new()
+    inventory_menu.name = "InventoryMenu"
+    inventory_menu.inventory = player.inventory
+    player.inventory_toggle_requested.connect(inventory_menu.toggle)
+    add_child(inventory_menu)
