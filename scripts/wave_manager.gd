@@ -47,10 +47,12 @@ func _spawn_enemy() -> void:
     enemy.max_health = 80 + current_wave * 12
     enemy.move_speed = minf(2.4 + current_wave * 0.08, 4.5)
     enemy.attack_damage = 8 + current_wave
-    enemy.defeated.connect(_on_enemy_defeated)
+    enemy.defeated.connect(_on_enemy_defeated.bind(enemy))
     world_parent.add_child(enemy)
 
-func _on_enemy_defeated() -> void:
+func _on_enemy_defeated(defeated_enemy: Node) -> void:
+    if is_instance_valid(target) and target.has_method("add_experience"):
+        target.add_experience(defeated_enemy.experience_reward)
     remaining = maxi(0, remaining - 1)
     enemies_remaining_changed.emit(remaining)
     if remaining == 0 and spawn_queue == 0:
