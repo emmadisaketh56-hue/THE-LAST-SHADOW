@@ -1,0 +1,110 @@
+extends Node3D
+
+var player: PlayerController
+var enemy: EnemyAI
+var player_health_label: Label
+var enemy_health_label: Label
+var status_label: Label
+
+func _ready() -> void:
+    _create_environment()
+    _create_arena()
+    _create_player()
+    _create_enemy()
+    _create_hud()
+
+func _process(_delta: float) -> void:
+    if is_instance_valid(player) and is_instance_valid(enemy):
+        var distance := player.global_position.distance_to(enemy.global_position)
+        status_label.text = "ENEMY DISTANCE: %.1f m   |   LMB: ATTACK" % distance
+
+func _create_environment() -> void:
+    var world_env := WorldEnvironment.new()
+    var environment := Environment.new()
+    environment.background_mode = Environment.BG_SKY
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    environment.ambient_light_color = Color(0.42, 0.48, 0.62)
+    environment.ambient_light_energy = 0.65
+    world_env.environment = environment
+    add_child(world_env)
+
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-52, -28, 0)
+    sun.light_energy = 1.25
+    add_child(sun)
+
+func _create_arena() -> void:
+    var floor_body := StaticBody3D.new()
+    floor_body.name = "ArenaFloor"
+    var floor_shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(36, 1, 36)
+    floor_shape.shape = box
+    floor_shape.position.y = -0.5
+    floor_body.add_child(floor_shape)
+
+    var floor_mesh := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = box.size
+    floor_mesh.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.12, 0.16, 0.19)
+    floor_mesh.material_override = material
+    floor_mesh.position.y = -0.5
+    floor_body.add_child(floor_mesh)
+    add_child(floor_body)
+
+func _create_player() -> void:
+    player = PlayerController.new()
+    player.name = "Player"
+    player.position = Vector3(0, 0.1, 5)
+    player.health_changed.connect(_on_player_health_changed)
+    player.died.connect(_on_player_died)
+    add_child(player)
+
+func _create_enemy() -> void:
+    enemy = EnemyAI.new()
+    enemy.name = "Enemy"
+    enemy.position = Vector3(0, 0.1, -4)
+    enemy.target = player
+    enemy.health_changed.connect(_on_enemy_health_changed)
+    enemy.defeated.connect(_on_enemy_defeated)
+    add_child(enemy)
+
+func _create_hud() -> void:
+    var canvas := CanvasLayer.new()
+    add_child(canvas)
+    var panel := PanelContainer.new()
+    panel.position = Vector2(18, 18)
+    panel.custom_minimum_size = Vector2(280, 112)
+    canvas.add_child(panel)
+    var layout := VBoxContainer.new()
+    panel.add_child(layout)
+
+    player_health_label = Label.new()
+    player_health_label.text = "PLAYER HP: 100 / 100"
+    layout.add_child(player_health_label)
+    enemy_health_label = Label.new()
+    enemy_health_label.text = "ENEMY HP: 100 / 100"
+    layout.add_child(enemy_health_label)
+    status_label = Label.new()
+    status_label.text = "WASD: MOVE | SHIFT: SPRINT | SPACE: JUMP"
+    layout.add_child(status_label)
+
+    var help := Label.new()
+    help.text = "Mouse: LOOK | Left Click: MELEE ATTACK | ESC: RELEASE MOUSE"
+    help.position = Vector2(18, 140)
+    canvas.add_child(help)
+
+func _on_player_health_changed(current: int, maximum: int) -> void:
+    player_health_label.text = "PLAYER HP: %d / %d" % [current, maximum]
+
+func _on_enemy_health_changed(current: int, maximum: int) -> void:
+    enemy_health_label.text = "ENEMY HP: %d / %d" % [current, maximum]
+
+func _on_player_died() -> void:
+    status_label.text = "YOU WERE DEFEATED — RESTART THE GAME"
+
+func _on_enemy_defeated() -> void:
+    enemy_health_label.text = "ENEMY DEFEATED!"
+    status_label.text = "VICTORY! Combat prototype complete."
