@@ -5,6 +5,7 @@ var enemy: EnemyAI
 var player_health_label: Label
 var enemy_health_label: Label
 var status_label: Label
+var mobile_controls: MobileControls
 
 func _ready() -> void:
     _create_environment()
@@ -12,6 +13,7 @@ func _ready() -> void:
     _create_player()
     _create_enemy()
     _create_hud()
+    _create_mobile_controls()
 
 func _process(_delta: float) -> void:
     if is_instance_valid(player) and is_instance_valid(enemy):
@@ -108,3 +110,9 @@ func _on_player_died() -> void:
 func _on_enemy_defeated() -> void:
     enemy_health_label.text = "ENEMY DEFEATED!"
     status_label.text = "VICTORY! Combat prototype complete."
+
+func _create_mobile_controls() -> void:
+    mobile_controls = MobileControls.new()
+    mobile_controls.name = "MobileControls"
+    mobile_controls.player = player
+    add_child(mobile_controls)
