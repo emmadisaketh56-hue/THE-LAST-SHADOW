@@ -24,10 +24,14 @@ var camera: Camera3D
 var body_mesh: MeshInstance3D
 var inventory: WeaponInventory
 var weapon_visual: WeaponVisual
+var progression: CharacterProgression
 
 func _ready() -> void:
     health = max_health
     _build_character()
+    progression = CharacterProgression.new()
+    progression.name = "CharacterProgression"
+    add_child(progression)
     inventory = WeaponInventory.new()
     inventory.name = "WeaponInventory"
     add_child(inventory)
@@ -150,7 +154,7 @@ func fire_weapon() -> void:
         if not hit.is_empty():
             var target = hit.collider
             if target.has_method("take_damage"):
-                var damage := int(weapon["damage"])
+                var damage := int(weapon["damage"]) + get_weapon_damage_bonus()
                 target.take_damage(damage)
 
 func reload_weapon() -> void:
@@ -166,6 +170,15 @@ func _on_weapon_changed(weapon_name: String) -> void:
     weapon_changed.emit(weapon_name)
     if is_instance_valid(weapon_visual) and is_instance_valid(inventory):
         weapon_visual.set_weapon(str(inventory.current_weapon()["id"]))
+
+func add_experience(amount: int) -> void:
+    progression.add_experience(amount)
+    max_health = progression.get_max_health(100)
+    health = mini(max_health, health + 10)
+    health_changed.emit(health, max_health)
+
+func get_weapon_damage_bonus() -> int:
+    return progression.get_bonus_damage()
 
 func take_damage(amount: int) -> void:
     health = maxi(0, health - maxi(0, amount))
