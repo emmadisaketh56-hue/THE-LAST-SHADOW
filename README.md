@@ -2,18 +2,17 @@
 
 Godot 4 third-person action-adventure prototype targeting Android and Windows.
 
-## Current prototype
-- Third-person player capsule and follow camera
-- WASD movement, sprint, jump and mouse look
-- Melee attack and hitscan firearm combat
-- Three selectable weapons: service pistol, assault rifle and combat shotgun
-- Per-weapon magazine and reserve ammunition, reload and weapon switching
-- Procedurally assembled first-person weapon meshes with firing recoil, muzzle flash and reload motion
-- Field Armory inventory menu with selectable weapon slots
-- Enemy chase AI, attack range and cooldown
-- Player/enemy health, weapon and ammunition HUD
-- Mobile joystick, camera touch area, fire, reload, swap and inventory controls
-- Small 3D test arena generated at runtime
+## Current prototype systems
+- Third-person player movement, sprint, jump and camera controls
+- Melee and hitscan firearm combat
+- Service pistol, assault rifle and combat shotgun with magazine/reserve ammo, reload and switching
+- Procedural first-person weapon blockout models, firing recoil, muzzle flash and reload motion
+- Field Armory inventory menu and mobile inventory/fire/reload/swap controls
+- Character XP, levels, health rewards and bonus weapon damage
+- Enemy AI states: idle, chase, attack wind-up and defeated
+- Scaling enemy waves, enemy count HUD and timed next-wave loop
+- Procedurally generated large test region with perimeter walls, buildings, trees and rocks
+- Player/enemy health, weapon, ammo, level and wave HUD
 
 ## Run
 1. Install Godot 4.3 or newer.
@@ -33,4 +32,4 @@ Godot 4 third-person action-adventure prototype targeting Android and Windows.
 - Escape: Release mouse
 
 ## Development status
-This is an early gameplay prototype. Weapon visuals are procedural blockout meshes and placeholder animations, not final production assets. The project has not yet been run or exported in a Godot runtime in this environment. Online 16-player multiplayer, backend authentication/cloud saves, final art/audio, QA and Android/Windows release builds remain future milestones.
+This remains an early gameplay prototype. World props and weapon models are procedural blockouts, not final art. The source has been committed to GitHub, but it has not been run through the Godot editor/runtime or device QA in this environment. The current world is a generated test region, not a production open world. Navigation meshes/pathfinding, online 16-player multiplayer, backend authentication/cloud saves, final animation/audio, QA, and Android/Windows release builds remain future milestones.
