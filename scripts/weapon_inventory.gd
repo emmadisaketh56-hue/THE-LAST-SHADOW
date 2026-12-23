@@ -65,3 +65,10 @@ func _emit_state() -> void:
     weapon_changed.emit(str(weapon["name"]))
     ammo_changed.emit(int(weapon["ammo"]), int(weapon["reserve"]))
     inventory_changed.emit(weapons.duplicate(true))
+
+func select_weapon(index: int) -> void:
+    if index < 0 or index >= weapons.size():
+        return
+    selected_index = index
+    reloading = false
+    _emit_state()
