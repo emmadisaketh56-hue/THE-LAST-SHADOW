@@ -8,15 +8,20 @@ var ammo_label: Label
 var weapon_label: Label
 var mobile_controls: MobileControls
 var inventory_menu: InventoryMenu
+var world_builder: WorldBuilder
+var wave_manager: WaveManager
+var level_label: Label
+var wave_label: Label
 
 func _ready() -> void:
     _create_environment()
-    _create_arena()
+    _create_world()
     _create_player()
     _create_enemy()
     _create_hud()
     _create_inventory_menu()
     _create_mobile_controls()
+    _create_wave_manager()
 
 func _process(_delta: float) -> void:
     if is_instance_valid(player) and is_instance_valid(enemy):
@@ -62,6 +67,7 @@ func _create_player() -> void:
     player.name = "Player"
     player.position = Vector3(0, 0.1, 5)
     player.health_changed.connect(_on_player_health_changed)
+    player.progression.progression_changed.connect(_on_progression_changed)
     player.ammo_changed.connect(_on_ammo_changed)
     player.weapon_changed.connect(_on_weapon_changed)
     player.died.connect(_on_player_died)
@@ -100,6 +106,12 @@ func _create_hud() -> void:
     status_label = Label.new()
     status_label.text = "WASD: MOVE | SHIFT: SPRINT | SPACE: JUMP"
     layout.add_child(status_label)
+    level_label = Label.new()
+    level_label.text = "LEVEL: 1  |  XP: 0 / 100"
+    layout.add_child(level_label)
+    wave_label = Label.new()
+    wave_label.text = "WAVE: 0"
+    layout.add_child(wave_label)
     var help := Label.new()
     help.text = "LMB: FIRE | R: RELOAD | Q / E: SWITCH WEAPON | ESC: RELEASE MOUSE"
     help.position = Vector2(18, 178)
@@ -117,7 +129,8 @@ func _on_player_died() -> void:
     status_label.text = "YOU WERE DEFEATED — RESTART THE GAME"
 func _on_enemy_defeated() -> void:
     enemy_health_label.text = "ENEMY DEFEATED!"
-    status_label.text = "VICTORY! Combat prototype complete."
+    player.add_experience(25)
+    status_label.text = "TARGET ELIMINATED! +25 XP"
 
 func _create_mobile_controls() -> void:
     mobile_controls = MobileControls.new()
@@ -131,3 +144,27 @@ func _create_inventory_menu() -> void:
     inventory_menu.inventory = player.inventory
     player.inventory_toggle_requested.connect(inventory_menu.toggle)
     add_child(inventory_menu)
+
+func _create_world() -> void:
+    world_builder = WorldBuilder.new()
+    world_builder.name = "ProceduralWorld"
+    add_child(world_builder)
+
+func _create_wave_manager() -> void:
+    wave_manager = WaveManager.new()
+    wave_manager.name = "WaveManager"
+    wave_manager.target = player
+    wave_manager.world_parent = self
+    wave_manager.wave_started.connect(_on_wave_started)
+    wave_manager.wave_cleared.connect(_on_wave_cleared)
+    add_child(wave_manager)
+    wave_manager.start_next_wave()
+
+func _on_progression_changed(level: int, xp: int, next_xp: int) -> void:
+    level_label.text = "LEVEL: %d  |  XP: %d / %d" % [level, xp, next_xp]
+
+func _on_wave_started(wave_number: int, enemy_count: int) -> void:
+    wave_label.text = "WAVE: %d  |  ENEMIES: %d" % [wave_number, enemy_count]
+
+func _on_wave_cleared(wave_number: int) -> void:
+    wave_label.text = "WAVE %d CLEARED — NEXT IN 5s" % wave_number
