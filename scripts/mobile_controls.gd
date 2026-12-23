@@ -24,9 +24,14 @@ func _build_controls() -> void:
     add_child(look_pad)
 
     joystick = Control.new()
-    joystick.position = Vector2(42, -205)
+    joystick.anchor_left = 0.0
+    joystick.anchor_right = 0.0
     joystick.anchor_top = 1.0
     joystick.anchor_bottom = 1.0
+    joystick.offset_left = 42.0
+    joystick.offset_right = 212.0
+    joystick.offset_top = -205.0
+    joystick.offset_bottom = -35.0
     joystick.custom_minimum_size = Vector2(170, 170)
     joystick.mouse_filter = Control.MOUSE_FILTER_STOP
     joystick.draw.connect(_draw_joystick)
